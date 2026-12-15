@@ -1,0 +1,45 @@
+
+name: Compilar DRTV Football APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DRTV_Football_Android_v0.3_GitHubBuild.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas Android
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extraer proyecto
+        run: |
+          mkdir source
+          unzip -q DRTV_Football_Android_v0.3_GitHubBuild.zip -d source
+
+      - name: Compilar APK
+        run: |
+          gradle -p source assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DRTV-Football-APK
+          path: source/app/build/outputs/apk/debug/app-debug.apk
+          
